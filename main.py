@@ -1,6 +1,6 @@
 from typing import Optional
 from fastapi import FastAPI 
-
+from pydantic import BaseModel
 
 
 app = FastAPI() #
@@ -23,6 +23,13 @@ def data(num: int=10, sort: Optional[str] = None):  # from query parameter
     return {f'return {num} from db'}
 
 
+class Blog(BaseModel):
+    title: str
+    body: str
+    published: Optional[bool] = None
+
+
 @app.post("/create")
-def create_item(name: str, price: float):
-    return {'name': name, 'price': price}
+def create_item(blog: Blog):
+    return 
+    return {"data": f"blog titled {blog.title} is created successfully  "}
