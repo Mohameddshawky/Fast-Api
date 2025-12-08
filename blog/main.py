@@ -1,5 +1,6 @@
 from fastapi import FastAPI, Depends, Response,status, HTTPException
-from passlib.context import Cryptcontext
+from passlib.context import CryptContext
+from blog import schemas
 from blog.schemas import Blog, ShowBlog,User
 from blog import model
 from blog.database import engine,SessionLocal
@@ -76,10 +77,26 @@ def update_blog(id:int, updated_blog: Blog, db: Session=Depends(get_db)):
 #############################################
 
 
+pwd_cxt = CryptContext(schemes=["bcrypt"], deprecated="auto")
+
+
+
 @app.post("/user")
-def create_user(request: User, db: Session=Depends(get_db)):
-    new_user = model.User(name=request.name, email=request.email, password=request.password)
+def create_user(request: schemas.User, db: Session=Depends(get_db)):   
+    hashed_password = pwd_cxt.hash(request.password)
+    new_user = model.User(name=request.name, email=request.email, password=hashed_password)
     db.add(new_user)
     db.commit()
     db.refresh(new_user)    
     return new_user
+
+
+@app.delete("/user/{id}",status_code=status.HTTP_204_NO_CONTENT)
+def delete_user(id:int, db: Session=Depends(get_db)):
+    user=db.query(model.User).filter(model.User.id==id)
+    if user.first() is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND,
+                            detail=f"user with the id {id} is not available")
+    user.delete(synchronize_session=False)
+    db.commit()
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
