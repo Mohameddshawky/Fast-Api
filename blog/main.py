@@ -1,6 +1,6 @@
 from fastapi import FastAPI, Depends, Response,status, HTTPException
-import blog
-from blog.schemas import Blog
+from passlib.context import Cryptcontext
+from blog.schemas import Blog, ShowBlog,User
 from blog import model
 from blog.database import engine,SessionLocal
 from sqlalchemy.orm import Session
@@ -29,13 +29,13 @@ def create_item(blog: Blog, db: Session=Depends(get_db)):
     db.refresh(new_blog)    
     return new_blog
 
-@app.get("/blog")
+@app.get("/blog",response_model=list[ShowBlog])#list of showblog
 def all(db: Session=Depends(get_db)):
     blogs = db.query(model.Blog).all()
     return blogs
 
 
-@app.get("/blog/{id}",status_code=status.HTTP_200_OK)
+@app.get("/blog/{id}",status_code=status.HTTP_200_OK, response_model=ShowBlog)#map from blog to showblog
 def get_by_id(id:int, response: Response ,db: Session=Depends(get_db) ):
     blog=db.query(model.Blog).filter(model.Blog.id==id).first()
     if blog is None:
@@ -71,3 +71,15 @@ def update_blog(id:int, updated_blog: Blog, db: Session=Depends(get_db)):
     db.commit()
     # optional, reload from DB
     return blog_query.first()
+
+
+#############################################
+
+
+@app.post("/user")
+def create_user(request: User, db: Session=Depends(get_db)):
+    new_user = model.User(name=request.name, email=request.email, password=request.password)
+    db.add(new_user)
+    db.commit()
+    db.refresh(new_user)    
+    return new_user
