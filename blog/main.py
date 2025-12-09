@@ -21,21 +21,21 @@ def get_db():
         db.close()
 
 
-@app.post("/create",status_code=status.HTTP_201_CREATED)
+@app.post("/create",status_code=status.HTTP_201_CREATED,tags=["blogs"])
 def create_item(blog: Blog, db: Session=Depends(get_db)):
-    new_blog = model.Blog(title=blog.title, body=blog.body)
+    new_blog = model.Blog(title=blog.title, body=blog.body,user_id=1)#temporary user_id
     db.add(new_blog)
     db.commit()
     db.refresh(new_blog)    
     return new_blog
 
-@app.get("/blog",response_model=list[ShowBlog])#list of showblog
+@app.get("/blog",response_model=list[ShowBlog],tags=["blogs"])#list of showblog
 def all(db: Session=Depends(get_db)):
     blogs = db.query(model.Blog).all()
     return blogs
 
 
-@app.get("/blog/{id}",status_code=status.HTTP_200_OK, response_model=ShowBlog)#map from blog to showblog
+@app.get("/blog/{id}",status_code=status.HTTP_200_OK, response_model=ShowBlog,tags=["blogs"])#map from blog to showblog
 def get_by_id(id:int, response: Response ,db: Session=Depends(get_db) ):
     blog=db.query(model.Blog).filter(model.Blog.id==id).first()
     if blog is None:
@@ -46,7 +46,7 @@ def get_by_id(id:int, response: Response ,db: Session=Depends(get_db) ):
     return blog
 
 
-@app.delete("/delete/{id}",status_code=status.HTTP_204_NO_CONTENT)
+@app.delete("/delete/{id}",status_code=status.HTTP_204_NO_CONTENT,tags=["blogs"])
 def delete_blog(id:int, db: Session=Depends(get_db)):
     blog=db.query(model.Blog).filter(model.Blog.id==id)
     if blog.first() is None:
@@ -57,7 +57,7 @@ def delete_blog(id:int, db: Session=Depends(get_db)):
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
-@app.put("/update/{id}",status_code=status.HTTP_202_ACCEPTED)
+@app.put("/update/{id}",status_code=status.HTTP_202_ACCEPTED,tags=["blogs"])
 def update_blog(id:int, updated_blog: Blog, db: Session=Depends(get_db)):
     blog_query=db.query(model.Blog).filter(model.Blog.id==id)
     blog=blog_query.first()
@@ -79,16 +79,16 @@ def update_blog(id:int, updated_blog: Blog, db: Session=Depends(get_db)):
 
 
 
-@app.post("/user")
+@app.post("/user",response_model=schemas.ShowUser, status_code=status.HTTP_201_CREATED,tags=["Users"])
 def create_user(request: schemas.User, db: Session=Depends(get_db)):   
-    new_user = model.User(name=request.name, email=request.email, password=hashing.hash.bcrypt(request.password))
+    new_user = model.User(name=request.name, email=request.email, password=request.password)#hashing.hash.bcrypt(request.password))
     db.add(new_user)
     db.commit()
     db.refresh(new_user)    
     return new_user
 
 
-@app.delete("/user/{id}",status_code=status.HTTP_204_NO_CONTENT)
+@app.delete("/user/{id}",status_code=status.HTTP_204_NO_CONTENT,tags=["Users"])
 def delete_user(id:int, db: Session=Depends(get_db)):
     user=db.query(model.User).filter(model.User.id==id)
     if user.first() is None:
@@ -97,3 +97,12 @@ def delete_user(id:int, db: Session=Depends(get_db)):
     user.delete(synchronize_session=False)
     db.commit()
     return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@app.get("/user/{id}",status_code=status.HTTP_200_OK, response_model=schemas.ShowUser,tags=["Users"])#map from blog to showblog
+def Get_user(id:int,db: Session=Depends(get_db) ):
+    user=db.query(model.User).filter(model.User.id==id).first()
+    if user is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND,
+                            detail=f"user with the id {id} is not available")
+    return user
