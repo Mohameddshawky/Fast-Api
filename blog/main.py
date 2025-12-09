@@ -1,11 +1,10 @@
 from fastapi import FastAPI, Depends, Response,status, HTTPException
-from passlib.context import CryptContext
 from blog import schemas
 from blog.schemas import Blog, ShowBlog,User
 from blog import model
 from blog.database import engine,SessionLocal
 from sqlalchemy.orm import Session
-
+from . import hashing
 
 app = FastAPI() 
 
@@ -77,14 +76,12 @@ def update_blog(id:int, updated_blog: Blog, db: Session=Depends(get_db)):
 #############################################
 
 
-pwd_cxt = CryptContext(schemes=["bcrypt"], deprecated="auto")
 
 
 
 @app.post("/user")
 def create_user(request: schemas.User, db: Session=Depends(get_db)):   
-    hashed_password = pwd_cxt.hash(request.password)
-    new_user = model.User(name=request.name, email=request.email, password=hashed_password)
+    new_user = model.User(name=request.name, email=request.email, password=hashing.hash.bcrypt(request.password))
     db.add(new_user)
     db.commit()
     db.refresh(new_user)    
