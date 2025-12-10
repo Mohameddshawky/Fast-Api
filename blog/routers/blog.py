@@ -1,8 +1,7 @@
-from fastapi import APIRouter,status,HTTPException,Response
+from fastapi import APIRouter,status,Response
 from fastapi import Depends
 from blog.schemas import  ShowBlog,Blog
 from sqlalchemy.orm import Session
-from blog import model
 from blog.database import get_db
 from ..repository import blog
 

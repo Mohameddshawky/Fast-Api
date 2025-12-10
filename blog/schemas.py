@@ -32,3 +32,7 @@ class ShowBlog(Blog):
     class Config():#used to tell pydantic to work with ORM objects
         orm_mode = True
     
+
+class login(BaseModel):
+    username:str
+    password:str    
