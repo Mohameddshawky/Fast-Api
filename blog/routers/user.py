@@ -6,9 +6,12 @@ from blog import model
 from blog.database import get_db
 
 
-router = APIRouter()
+router = APIRouter(
+    prefix="/user",
+    tags=["Users"]
+)
 
-@router.post("/user",response_model=schemas.ShowUser, status_code=status.HTTP_201_CREATED,tags=["Users"])
+@router.post("/",response_model=schemas.ShowUser, status_code=status.HTTP_201_CREATED)
 def create_user(request: schemas.User, db: Session=Depends(get_db)):   
     new_user = model.User(name=request.name, email=request.email, password=request.password)#hashing.hash.bcrypt(request.password))
     db.add(new_user)
@@ -17,7 +20,7 @@ def create_user(request: schemas.User, db: Session=Depends(get_db)):
     return new_user
 
 
-@router.delete("/user/{id}",status_code=status.HTTP_204_NO_CONTENT,tags=["Users"])
+@router.delete("/{id}",status_code=status.HTTP_204_NO_CONTENT)
 def delete_user(id:int, db: Session=Depends(get_db)):
     user=db.query(model.User).filter(model.User.id==id)
     if user.first() is None:
@@ -28,7 +31,7 @@ def delete_user(id:int, db: Session=Depends(get_db)):
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
-@router.get("/user/{id}",status_code=status.HTTP_200_OK, response_model=schemas.ShowUser,tags=["Users"])#map from blog to showblog
+@router.get("/{id}",status_code=status.HTTP_200_OK, response_model=schemas.ShowUser)#map from blog to showblog
 def Get_user(id:int,db: Session=Depends(get_db) ):
     user=db.query(model.User).filter(model.User.id==id).first()
     if user is None:
