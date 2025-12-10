@@ -3,13 +3,15 @@ from pydantic import BaseModel
 
 
 
-class Blog(BaseModel):
+class BlogBase(BaseModel):
     title: str
     body: str
 
 
 
-
+class Blog(BlogBase):
+    class Config():  # used to tell pydantic to work with ORM objects
+        orm_mode = True
 
 class User(BaseModel):
     name:str

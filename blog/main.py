@@ -13,12 +13,12 @@ app = FastAPI()
 
 model.Base.metadata.create_all(bind=engine)  # Create the database tables   
 
-def get_db():
-    db = SessionLocal()
-    try:
-        yield db
-    finally:
-        db.close()
+# def get_db():
+#     db = SessionLocal()
+#     try:
+#         yield db
+#     finally:
+#         db.close()
 
 
 @app.post("/create",status_code=status.HTTP_201_CREATED,tags=["blogs"])
@@ -29,10 +29,10 @@ def create_item(blog: Blog, db: Session=Depends(get_db)):
     db.refresh(new_blog)    
     return new_blog
 
-@app.get("/blog",response_model=list[ShowBlog],tags=["blogs"])#list of showblog
-def all(db: Session=Depends(get_db)):
-    blogs = db.query(model.Blog).all()
-    return blogs
+# @app.get("/blog",response_model=list[ShowBlog],tags=["blogs"])#list of showblog
+# def all(db: Session=Depends(get_db)):
+#     blogs = db.query(model.Blog).all()
+#     return blogs
 
 
 @app.get("/blog/{id}",status_code=status.HTTP_200_OK, response_model=ShowBlog,tags=["blogs"])#map from blog to showblog
