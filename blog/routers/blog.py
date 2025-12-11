@@ -1,5 +1,7 @@
 from fastapi import APIRouter,status,Response
 from fastapi import Depends
+from blog import schemas
+from blog.oauth2 import get_current_user
 from blog.schemas import  ShowBlog,Blog
 from sqlalchemy.orm import Session
 from blog.database import get_db
@@ -14,7 +16,7 @@ router = APIRouter(
 
 
 @router.get("/",response_model=list[ShowBlog])#list of showblog
-def all(db: Session=Depends(get_db)):
+def all(db: Session=Depends(get_db), current_user: schemas.User = Depends(get_current_user)):
     return blog.get_all(db)
 
 
